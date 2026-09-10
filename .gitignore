@@ -1,0 +1,11 @@
+﻿.vs/
+**/bin/
+**/obj/
+settings.json
+*.user
+*.suo
+*.tmp
+*.log
+DesktopCommanderManager/BrowserData/
+
+/release/win-x64/
