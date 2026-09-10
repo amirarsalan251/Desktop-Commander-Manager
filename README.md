@@ -24,13 +24,13 @@ A Windows Forms desktop manager for launching, monitoring, and stopping the Desk
 For source builds, install the .NET 10 SDK and run `scripts\build-release.cmd`.
 
 ## Repository layout
-- `src/  C# WinForms source code.
-- `release/win-x64/ prebuilt self-contained Windows x64 release.
-- `docs/en/ English documentation.
-- `docs/fa/ Persian documentation.
-- `examples/ sanitized settings example.
-- `scripts/ build/run helper scripts.
-- `.github/workflows/` â€” CI build check.
+- src/  C# WinForms source code.
+- release/win-x64/ prebuilt self-contained Windows x64 release.
+- docs/en/ English documentation.
+- docs/fa/ Persian documentation.
+- examples/ sanitized settings example.
+- scripts/ build/run helper scripts.
+- .github/workflows/ CI build check.
 
 ## Documentation
 See `docs/en/INSTALLATION.md`, `USER_GUIDE.md`, `ARCHITECTURE.md`, `PROXY_SECURITY.md`, and `TROUBLESHOOTING.md`.
