@@ -1,7 +1,19 @@
-﻿{
-  "UseProxy": false,
-  "Scheme": "http",
-  "Host": "",
-  "Port": 8080,
-  "User": ""
+{
+    "UseProxy":  false,
+    "Scheme":  "http",
+    "Host":  "",
+    "Port":  8080,
+    "User":  "",
+    "AgentVersion":  "0.3.5",
+    "AutoRecover":  false,
+    "UseBackup":  false,
+    "BackupScheme":  "http",
+    "BackupHost":  "",
+    "BackupPort":  8080,
+    "BackupUser":  "",
+    "UseVpn":  false,
+    "VpnName":  "",
+    "VpnAllUsers":  false,
+    "VpnAutoReconnect":  true,
+    "UsageAutoRefresh":  false
 }

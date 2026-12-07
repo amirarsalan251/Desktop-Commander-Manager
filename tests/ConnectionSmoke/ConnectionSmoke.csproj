@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DesktopCommanderManager.csproj" />
+    <Compile Include="..\..\src\ConnectionRoutes.cs" Link="ConnectionRoutes.cs" />
+    <Compile Include="..\..\src\PerAppVpn.cs" Link="PerAppVpn.cs" />
+    <Compile Include="..\..\src\VpnReconnectPolicy.cs" Link="VpnReconnectPolicy.cs" />
+    <Compile Include="..\..\src\AgentLogParser.cs" Link="AgentLogParser.cs" />
+    <Compile Include="..\..\src\UsageSnapshot.cs" Link="UsageSnapshot.cs" />
+    <Compile Include="..\..\src\UsageDashboardForm.cs" Link="UsageDashboardForm.cs" />
+    <Compile Include="..\..\src\VpnCredentials.cs" Link="VpnCredentials.cs" />
+    <Compile Include="..\..\src\AgentProcessJob.cs" Link="AgentProcessJob.cs" />
+    <Compile Include="..\..\src\AgentHost.cs" Link="AgentHost.cs" />
+  </ItemGroup>
+  <Target Name="RemoveUnusedWebView2WpfReference" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup><Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" /></ItemGroup>
+  </Target>
+</Project>

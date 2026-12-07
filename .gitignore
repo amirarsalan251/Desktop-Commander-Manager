@@ -9,3 +9,12 @@ settings.json
 DesktopCommanderManager/BrowserData/
 
 /release/win-x64/
+
+# Private runtime data / local development outputs
+usage.json
+**/logs/
+**/BrowserData/
+/release/candidate-*/
+/release/staging-*/
+/release/*.sha256
+/*.backup-*

@@ -10,6 +10,44 @@ A Windows Forms manager for launching, monitoring, and controlling the Desktop C
 
 ---
 
+## Version 2.0.0-rc.13
+- Stop owns the entire Agent process tree through a Windows Job Object. Start remains blocked until the kernel confirms zero owned processes, including orphaned descendants; unexpected Manager exit also closes the job. Stop cancels in-progress startup and automatic Agent recovery. External Agents and unrelated Node.js processes are never stopped by Manager. The VPN connection is controlled separately.
+- Proxy page: save Primary and Backup HTTP/HTTPS proxies independently. Enable automatic failover to test Primary first, then Backup; if both fail, do not start the Agent using direct routing. With an Agent running, three consecutive failed HTTPS checks (about 30 seconds apart) plus a healthy alternate can restart the managed Agent on that alternate, with at most three live switches per manual Start.
+- If Auto recover is enabled, a nonzero Agent exit can also retry the alternate first. HTTPS reachability does not demonstrate MCP, MQTT or Broadcast health, and the upstream Agent may not honor a proxy for every transport.
+- L2TP Application Only: on the Proxy page choose Use L2TP — Application Only, Create profile (server and IPsec pre-shared key), then enter Username and Password on the Proxy page and click Connect. Verify the status before Start. The Manager creates a current-user VPNv2 profile with system-wide SplitTunnel and ForceTunnel filters only for the Manager executable and its private Agent Node path. Disconnect stops a running VPN-mode managed Agent. No full-tunnel or direct fallback is intentionally selected. Windows stores the PSK. Optional Remember credentials securely stores the VPN login in the current-user Windows Credential Manager, never in settings.json. Uncheck it and save settings to remove the saved login. Node.js/npm in Program Files is required; administrator rights may be necessary. Chrome/WebView2 and unrelated Node applications are not included. Moving the executable changes the profile identity; remove the old disconnected profile before moving. Real server connectivity and packet-level isolation still require acceptance testing; the periodic policy check is not a packet-level kill switch.
+- **VPN Auto reconnect (3 s)** is enabled by default. Click Connect once with valid credentials to arm monitoring. After a detected drop, the Manager stops the managed Agent (if running), waits three seconds, then re-verifies policy and attempts the VPN connection. A failed transient attempt is retried after another three seconds. The previously running Agent resumes only after VPN route verification succeeds. Disconnect, disabling VPN recovery, changing route mode, closing the Manager, invalid credentials or unsafe policy cancel recovery; Stop cancels the Agent's pending restart. Windows negotiation can take longer than three seconds; no direct fallback is intentional, and this is not a packet-level kill switch.
+- Agent status uses actual readiness/channel events and tool-call envelopes, never arbitrary command arguments or JSON results. The Activity Log summarizes tool names instead of exposing payloads. The green Connected state indicates Agent readiness or observed tool activity; HTTPS testing is not proof of end-to-end MCP response delivery.
+- Both proxy usernames and endpoints are saved; passwords are not persisted. Chrome continues using its independent Primary proxy configuration.
+- Run the connection smoke test with dotnet run --project tests/ConnectionSmoke/ConnectionSmoke.csproj -c Release.
+- Quick Info and Recovery & Network appear side by side and expand independently. Includes a DC application icon.
+- Default Agent is pinned to 0.3.5. Change Agent version explicitly, or enter latest to opt into updates.
+- Device ready indicates Agent-reported readiness, not verified remote execution.
+- Auto recover on exit is optional: up to three retries after a nonzero exit (15, 30, 60 seconds). Manual Stop cancels retries. A single network warning does not trigger a forced restart; enabled proxy failover uses repeated HTTPS failures and a healthy alternate.
+- Test network checks HTTPS reachability and latency, not MQTT, Broadcast or end-to-end MCP.
+- The Usage dashboard opens the official account page. Enter from Usage saves a dated percentage; Refresh saved reloads usage.json locally. Values older than 15 minutes are marked stale. No live quota API is implemented.
+- The manager checks for another remote Agent and prevents a second Manager instance. Stop an external Agent manually only after its work finishes.
+- Diagnostic logs contain state changes, transport warnings and HTTPS results, not raw Agent output. Keep settings.json, usage.json and logs private.
+- This is a release candidate. Interactive Agent start, proxy/MQTT and long-running stability tests are pending.
+
+See CHANGELOG.md for release details.
+
+<div dir="rtl">
+
+### نسخه آزمایشی 2.0.0-rc.13
+
+- دکمه Stop همه پردازش‌های متعلق به Agent را متوقف می‌کند و فقط پس از تأیید صفر بودن آن‌ها اجازه Start مجدد می‌دهد. اجرای در حال آغاز و بازیابی خودکار Agent نیز لغو می‌شوند. سایر پردازش‌های Node.js و VPN مستقل تغییری نمی‌کنند.
+
+- دو پروکسی مستقل Primary و Backup با امکان جابه‌جایی خودکار پس از سه شکست متوالی تست HTTPS؛ اتصال مستقیم خودکار انجام نمی‌شود.
+- برای L2TP، در صفحه Proxy گزینه Use L2TP — Application Only را انتخاب کنید. با Create profile آدرس سرور و کلید IPsec را وارد کنید؛ سپس نام کاربری و رمز VPN را مستقیماً در همین صفحه وارد کنید و Connect را بزنید. پس از تایید وضعیت، Start را بزنید. پروفایل بومی VPNv2 فقط برای مسیر دقیق فایل اجرایی Manager و Node اختصاصی Agent فیلتر ForceTunnel دارد و مسیر پیش‌فرض کلی ویندوز SplitTunnel باقی می‌ماند. قبل از Disconnect، Agent را متوقف کنید. کلید IPsec در پروفایل ویندوز است؛ در صورت انتخاب Remember credentials اطلاعات ورود فقط در Windows Credential Manager ذخیره می‌شود، نه در settings.json. برای حذف اطلاعات ذخیره‌شده، تیک آن را بردارید و Save settings را بزنید. ممکن است اجرای Administrator لازم باشد. Chrome/WebView2 و Node عمومی شامل فیلتر نمی‌شوند. جابه‌جایی فایل اجرایی نیازمند پروفایل جدید است؛ ابتدا پروفایل قبلی را در وضعیت قطع حذف کنید. اتصال واقعی و بررسی بسته‌های شبکه نیازمند تست عملی است؛ کنترل دوره‌ای جایگزین Kill Switch در سطح بسته نیست.
+- **Auto reconnect (3 s):** به‌صورت پیش‌فرض فعال است. یک‌بار با نام کاربری و رمز معتبر Connect را بزنید. پس از تشخیص قطع ارتباط، برنامه Agent تحت مدیریت را (اگر فعال بوده) متوقف می‌کند، ۳ ثانیه صبر می‌کند، سپس سیاست VPN را بررسی و برای اتصال تلاش می‌کند. در خطاهای موقت، پس از ۳ ثانیه دوباره تلاش می‌کند. Agent فقط پس از تأیید مسیر VPN مجدداً اجرا می‌شود. Disconnect، غیرفعال‌کردن گزینه، تغییر حالت اتصال، بستن برنامه، خطای احراز هویت یا سیاست ناامن، اتصال مجدد را متوقف می‌کند؛ Stop از اجرای مجدد Agent جلوگیری می‌کند. برقراری تونل توسط ویندوز ممکن است بیش از سه ثانیه طول بکشد.
+- وضعیت Agent فقط از پیام واقعی کانال و رویداد فرمان تعیین می‌شود؛ متن ورودی و خروجی فرمان‌ها در Activity Log نمایش داده نمی‌شود. Connected سبز نشان‌دهنده آمادگی Agent یا مشاهده فعالیت واقعی ابزار است. تست HTTPS به‌تنهایی تأیید تحویل پاسخ MCP نیست.
+- جمع‌وجور شدن رابط، آیکون اختصاصی DC و نمایش درصد اعتبار ذخیره‌شده.
+- ۱۲۴ تست خودکار موفق، اما اتصال واقعی Agent و VPN هنوز نیازمند تست عملی است.
+
+</div>
+
+---
+
 ## 1. What problem does this project solve?
 
 Desktop Commander allows an AI assistant such as ChatGPT to work with an authorized Windows computer through MCP. Desktop Commander Manager provides a simple Windows interface for starting and stopping that connection, viewing its state, using a proxy when required, and checking the connection without repeatedly typing terminal commands.
@@ -339,12 +377,13 @@ If your network can connect directly to the Desktop Commander service, leave Pro
 If a proxy is required:
 
 1. Open the **Proxy** page.
-2. Enable **Use proxy for Desktop Commander**.
+2. Enable **Use proxy for Agent**.
 3. Select HTTP or HTTPS.
 4. Enter Proxy Host and Port.
 5. Enter Username and Password only if your proxy requires authentication.
 6. Click **Test proxy**.
-7. When the test succeeds, return to **Status**.
+7. Optionally enable **Backup / automatic failover**, enter the second proxy and click **Test backup**.
+8. Click **Save settings** and return to **Status**.
 
 The proxy settings are applied to the Desktop Commander child process. The program does not change the global Windows proxy.
 
@@ -359,12 +398,13 @@ The proxy password is not saved to `settings.json`.
 اگر Proxy لازم است:
 
 1. وارد صفحه **Proxy** شوید.
-2. گزینه **Use proxy for Desktop Commander** را فعال کنید.
+2. گزینه **Use proxy for Agent** را فعال کنید.
 3. HTTP یا HTTPS را انتخاب کنید.
 4. Proxy Host و Port را وارد کنید.
 5. در صورت نیاز Username و Password را وارد کنید.
 6. دکمه **Test proxy** را بزنید.
-7. بعد از موفق بودن تست به صفحه **Status** برگردید.
+7. در صورت نیاز گزینه **Backup / automatic failover** را فعال کنید و پروکسی پشتیبان را جداگانه تست کنید.
+8. گزینه **Save settings** را بزنید و به **Status** برگردید.
 
 Proxy فقط برای Child Process مربوط به Desktop Commander اعمال می‌شود و Proxy عمومی Windows را تغییر نمی‌دهد.
 
@@ -381,7 +421,7 @@ Open **Status** and click **Start**.
 The manager launches Desktop Commander using:
 
 ```powershell
-npx.cmd --yes @wonderwhy-er/desktop-commander@latest remote
+npx.cmd --yes @wonderwhy-er/desktop-commander@0.3.5 remote
 ```
 
 The application captures the command output and shows it in **Activity log**.
@@ -415,7 +455,7 @@ Use **Stop** to stop the agent and **Restart** to create a fresh connection.
 </div>
 
 ```powershell
-npx.cmd --yes @wonderwhy-er/desktop-commander@latest remote
+npx.cmd --yes @wonderwhy-er/desktop-commander@0.3.5 remote
 ```
 
 <div dir="rtl">
@@ -917,3 +957,6 @@ https://github.com/amirarsalan251/Desktop-Commander-Manager
 https://github.com/amirarsalan251/Desktop-Commander-Manager
 
 </div>
+## Usage synchronization
+- **Usage:** open Usage dashboard once, sign in with the same Desktop Commander account and keep Auto refresh (60 s) enabled. The Manager reads only the rendered Tool calls card, displays used / limit, remaining percentage and reset date, and saves a local snapshot. Refresh usage reloads the official page; Manual entry remains available. If the session expires, sign in again; a previous-month snapshot is not current. No agent token/cookie is copied.
+- **مصرف:** یک‌بار Usage dashboard را باز کنید، با همان حساب Desktop Commander وارد شوید و Auto refresh (60 s) را فعال نگه دارید. برنامه فقط کارت Tool calls نمایش‌داده‌شده در داشبورد را می‌خواند و تعداد مصرف، سقف، درصد باقی‌مانده و تاریخ بازنشانی را ذخیره و نمایش می‌دهد. Refresh usage صفحه رسمی را تازه می‌کند؛ Manual entry هم موجود است. در صورت پایان نشست دوباره وارد شوید؛ داده ماه قبل جاری محسوب نمی‌شود. هیچ توکن یا کوکی Agent کپی نمی‌شود.
